@@ -4,6 +4,21 @@ const app=document.querySelector('#app');const save=()=>{localStorage.setItem('c
 const SUPABASE_URL='https://xjpepjbsgmjywoafrzvh.supabase.co';
 const SUPABASE_KEY='sb_publishable_nOsniuafak_l6iPw6aotEw_LTWlZ1h-';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function testSupabaseLogin() {
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: 'tom@drilltimesports.com',
+    password: prompt('Enter your DrillTime test password:')
+  });
+  if (error) {
+    console.error('Supabase login failed:', error);
+    alert('Supabase login failed: ' + error.message);
+    return;
+  }
+  console.log('Supabase login successful:', data.user.email);
+  alert('Supabase login successful: ' + data.user.email);
+}
+testSupabaseLogin();
 fetch('drills.json').then(r=>r.json()).then(x=>{drills=x;render()});
 document.querySelector('nav').onclick=e=>{let b=e.target.closest('button');if(b){view=b.dataset.view;render()}};
 function image(d){return d.image?`<img src='${d.image}' alt='${d.title} instructional visual'>`:`<div class='diagram'>🏀</div>`}
