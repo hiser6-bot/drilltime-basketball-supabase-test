@@ -1,6 +1,5 @@
 let drills=[],view='home',filter='All';const state={favorites:new Set(JSON.parse(localStorage.getItem('cdd-favs')||'[]')),practice:JSON.parse(localStorage.getItem('cdd-practice')||'[]')};
-const app=document.querySelector('#app');const save=()=>{localStorage.setItem('cdd-favs',JSON.stringify([...state.favorites]));localStorage.setItem('cdd-practice',JSON.stringify(state.practice))};
-
+const app=document.querySelector('#app');const save=()=>{localStorage.setItem('cdd-favs',JSON.stringify([...state.favorites]));localStorage.setItem('cdd-practice',JSON.stringify(state.practice))
 const SUPABASE_URL='https://xjpepjbsgmjywoafrzvh.supabase.co';
 const SUPABASE_KEY='sb_publishable_nOsniuafak_l6iPw6aotEw_LTWlZ1h-';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -17,9 +16,44 @@ async function testSupabaseLogin() {
   }
   console.log('Supabase login successful:', data.user.email);
   alert('Supabase login successful: ' + data.user.email);
-}
+await loadSupabaseDrills();}
 testSupabaseLogin();
-fetch('drills.json').then(r=>r.json()).then(x=>{drills=x;render()});
+async function loadSupabaseDrills() {
+  const { data, error } = await supabaseClient
+    .from('drills')
+    .select('*')
+   
+    .eq('product_id', 'a2921e07-eb1c-4fe5-a3ec-3cf56b492289')
+    .order('sort_order');
+  if (error) {
+    console.error('Unable to load drills:', error);
+    alert('Unable to load drills: ' + error.message);
+    return;
+  }
+  drills = data.map(row => ({
+    id: row.drill_code,
+    title: row.title,
+    level: row.skill_level,
+    category: row.category,
+    duration: row.duration_minutes,
+    players: row.players,
+    equipment: row.equipment,
+    setup: row.setup,
+    steps: (row.instructions || '')
+      .split('\n')
+      .map(x => x.replace(/^\d+\.\s*/, '').trim())
+      .filter(Boolean),
+    cues: (row.coaching_cues || '')
+      .split('\n')
+      .map(x => x.replace(/^•\s*/, '').trim())
+      .filter(Boolean),
+    progression: row.progression,
+    safety: row.safety,
+    sort_order: row.sort_order
+  }));
+  console.log('Supabase drills loaded:', drills.length);
+  render();
+}
 document.querySelector('nav').onclick=e=>{let b=e.target.closest('button');if(b){view=b.dataset.view;render()}};
 function image(d){return d.image?`<img src='${d.image}' alt='${d.title} instructional visual'>`:`<div class='diagram'>🏀</div>`}
 function drillCard(d){return `<article class='card'><div class='thumb'>${image(d)}</div><div class='body'><div class='eyebrow'>${d.level} • ${d.category}</div><h3>${d.title}</h3><div class='meta'>⏱ ${d.duration} min &nbsp; 👥 ${d.players} &nbsp; • ${d.equipment}</div><div class='buttons'><button class='btn primary' onclick="detail('${d.id}')">View Drill</button><button class='btn secondary' onclick="fav('${d.id}')">${state.favorites.has(d.id)?'♥ Saved':'♡ Favorite'}</button></div></div></article>`}
