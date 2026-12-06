@@ -1,5 +1,5 @@
 let drills=[],view='home',filter='All';const state={favorites:new Set(JSON.parse(localStorage.getItem('cdd-favs')||'[]')),practice:JSON.parse(localStorage.getItem('cdd-practice')||'[]')};
-const app=document.querySelector('#app');const save=()=>{localStorage.setItem('cdd-favs',JSON.stringify([...state.favorites]));localStorage.setItem('cdd-practice',JSON.stringify(state.practice))
+const app=document.querySelector('#app');const save=()=>{localStorage.setItem('cdd-favs',JSON.stringify([...state.favorites]));localStorage.setItem('cdd-practice',JSON.stringify(state.practice))};
 const SUPABASE_URL='https://xjpepjbsgmjywoafrzvh.supabase.co';
 const SUPABASE_KEY='sb_publishable_nOsniuafak_l6iPw6aotEw_LTWlZ1h-';
 const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
