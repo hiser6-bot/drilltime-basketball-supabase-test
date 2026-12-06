@@ -30,8 +30,13 @@ async function loadSupabaseDrills() {
     alert('Unable to load drills: ' + error.message);
     return;
   }
+  const imagePaths = data.map(row => row.drill_images?.[0]?.storage_path).filter(Boolean);
+  const { data: signedImages, error: imageError } = await supabaseClient.storage.from('drill-images').createSignedUrls(imagePaths, 3600);
+  if (imageError) console.error('Unable to create signed image URLs:', imageError);
+  const signedUrlByPath = new Map((signedImages || []).map(item => [item.path, item.signedUrl]));
   drills = data.map(row => ({
     id: row.drill_code,
+  image: signedUrlByPath.get(row.drill_images?.[0]?.storage_path) || '',  
     title: row.title,
     level: row.skill_level,
     category: row.category,
