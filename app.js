@@ -21,7 +21,7 @@ testSupabaseLogin();
 async function loadSupabaseDrills() {
   const { data, error } = await supabaseClient
     .from('drills')
-    .select('*')
+    .select('*, drill_images(storage_path, alt_text)')
    
     .eq('product_id', 'a2921e07-eb1c-4fe5-a3ec-3cf56b492289')
     .order('sort_order');
